@@ -92,67 +92,78 @@ class PhoneFormFieldState extends FormFieldState<PhoneNumber> {
 
   Widget builder() {
     final textAlignment = _computeTextAlign();
-    final countryButtonForEachSlot = _buildCountryButtonForEachSlot(
-      textAlignment,
-    );
-    return PhoneFieldSemantics(
-      hasFocus: focusNode.hasFocus,
-      enabled: widget.enabled,
-      inputDecoration: widget.decoration,
-      child: TextField(
-        decoration: widget.decoration.copyWith(
-          errorText: errorText,
-          prefix: countryButtonForEachSlot[_CountryButtonSlot.prefix],
-          prefixIcon: countryButtonForEachSlot[_CountryButtonSlot.prefixIcon],
-          suffix: countryButtonForEachSlot[_CountryButtonSlot.suffix],
-          suffixIcon: countryButtonForEachSlot[_CountryButtonSlot.suffixIcon],
+    final decoration = widget.decoration ??
+        widget.decorationBuilder?.call(this) ??
+        const InputDecoration();
+    final countryButtonForEachSlot =
+        _buildCountryButtonForEachSlot(textAlignment, decoration);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PhoneFieldSemantics(
+          hasFocus: focusNode.hasFocus,
+          enabled: widget.enabled,
+          inputDecoration: decoration,
+          child: TextField(
+            decoration: decoration.copyWith(
+              errorText: errorText,
+              prefix: countryButtonForEachSlot[_CountryButtonSlot.prefix],
+              prefixIcon:
+                  countryButtonForEachSlot[_CountryButtonSlot.prefixIcon],
+              suffix: countryButtonForEachSlot[_CountryButtonSlot.suffix],
+              suffixIcon:
+                  countryButtonForEachSlot[_CountryButtonSlot.suffixIcon],
+            ),
+            controller: controller._formattedNationalNumberController,
+            focusNode: focusNode,
+            enabled: widget.enabled,
+            inputFormatters: widget.inputFormatters ??
+                [
+                  if (widget.shouldLimitLengthByCountry &&
+                      _maxValidLength != null)
+                    LimitMaxLengthFormatter(_maxValidLength!),
+                  FilteringTextInputFormatter.allow(RegExp(
+                      '[${AllowedCharacters.plus}${AllowedCharacters.digits}${AllowedCharacters.punctuation}]')),
+                ],
+            onChanged: _onTextfieldChanged,
+            textAlign: _computeTextAlign(),
+            autofillHints: widget.autofillHints,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
+            style: widget.style,
+            strutStyle: widget.strutStyle,
+            textAlignVertical: widget.textAlignVertical,
+            autofocus: widget.autofocus,
+            obscuringCharacter: widget.obscuringCharacter,
+            obscureText: widget.obscureText,
+            autocorrect: widget.autocorrect,
+            smartDashesType: widget.smartDashesType,
+            smartQuotesType: widget.smartQuotesType,
+            enableSuggestions: widget.enableSuggestions,
+            showCursor: widget.showCursor,
+            onEditingComplete: widget.onEditingComplete,
+            onSubmitted: (_) => widget.onSubmitted?.call(controller.value),
+            onAppPrivateCommand: widget.onAppPrivateCommand,
+            cursorWidth: widget.cursorWidth,
+            cursorHeight: widget.cursorHeight,
+            cursorRadius: widget.cursorRadius,
+            cursorColor: widget.cursorColor,
+            onTapOutside: widget.onTapOutside,
+            selectionHeightStyle: widget.selectionHeightStyle,
+            selectionWidthStyle: widget.selectionWidthStyle,
+            keyboardAppearance: widget.keyboardAppearance,
+            scrollPadding: widget.scrollPadding,
+            enableInteractiveSelection: widget.enableInteractiveSelection,
+            selectionControls: widget.selectionControls,
+            mouseCursor: widget.mouseCursor,
+            scrollController: widget.scrollController,
+            scrollPhysics: widget.scrollPhysics,
+            restorationId: widget.restorationId,
+            enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
+          ),
         ),
-        controller: controller._formattedNationalNumberController,
-        focusNode: focusNode,
-        enabled: widget.enabled,
-        inputFormatters: widget.inputFormatters ??
-            [
-              if (widget.shouldLimitLengthByCountry && _maxValidLength != null)
-                LimitMaxLengthFormatter(_maxValidLength!),
-              FilteringTextInputFormatter.allow(RegExp(
-                  '[${AllowedCharacters.plus}${AllowedCharacters.digits}${AllowedCharacters.punctuation}]')),
-            ],
-        onChanged: _onTextfieldChanged,
-        textAlign: _computeTextAlign(),
-        autofillHints: widget.autofillHints,
-        keyboardType: widget.keyboardType,
-        textInputAction: widget.textInputAction,
-        style: widget.style,
-        strutStyle: widget.strutStyle,
-        textAlignVertical: widget.textAlignVertical,
-        autofocus: widget.autofocus,
-        obscuringCharacter: widget.obscuringCharacter,
-        obscureText: widget.obscureText,
-        autocorrect: widget.autocorrect,
-        smartDashesType: widget.smartDashesType,
-        smartQuotesType: widget.smartQuotesType,
-        enableSuggestions: widget.enableSuggestions,
-        showCursor: widget.showCursor,
-        onEditingComplete: widget.onEditingComplete,
-        onSubmitted: (_) => widget.onSubmitted?.call(controller.value),
-        onAppPrivateCommand: widget.onAppPrivateCommand,
-        cursorWidth: widget.cursorWidth,
-        cursorHeight: widget.cursorHeight,
-        cursorRadius: widget.cursorRadius,
-        cursorColor: widget.cursorColor,
-        onTapOutside: widget.onTapOutside,
-        selectionHeightStyle: widget.selectionHeightStyle,
-        selectionWidthStyle: widget.selectionWidthStyle,
-        keyboardAppearance: widget.keyboardAppearance,
-        scrollPadding: widget.scrollPadding,
-        enableInteractiveSelection: widget.enableInteractiveSelection,
-        selectionControls: widget.selectionControls,
-        mouseCursor: widget.mouseCursor,
-        scrollController: widget.scrollController,
-        scrollPhysics: widget.scrollPhysics,
-        restorationId: widget.restorationId,
-        enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
-      ),
+        if (widget.isFixedSize && !hasError) const SizedBox(height: 20),
+      ],
     );
   }
 
@@ -166,8 +177,9 @@ class PhoneFormFieldState extends FormFieldState<PhoneNumber> {
   /// returns where the country button is placed in the input
   Map<_CountryButtonSlot, Widget?> _buildCountryButtonForEachSlot(
     TextAlign textAlign,
+    InputDecoration decoration,
   ) {
-    final countryButton = _buildCountryButton(context);
+    final countryButton = _buildCountryButton(context, decoration);
     if (textAlign == TextAlign.start) {
       if (widget.isCountryButtonPersistent) {
         return {_CountryButtonSlot.prefixIcon: countryButton};
@@ -183,7 +195,7 @@ class PhoneFormFieldState extends FormFieldState<PhoneNumber> {
     }
   }
 
-  Widget _buildCountryButton(BuildContext context) {
+  Widget _buildCountryButton(BuildContext context, InputDecoration decoration) {
     return ExcludeFocus(
       child: Directionality(
         textDirection: TextDirection.ltr,
@@ -193,7 +205,7 @@ class PhoneFormFieldState extends FormFieldState<PhoneNumber> {
             key: const ValueKey('country-code-chip'),
             isoCode: controller.value.isoCode,
             onTap: widget.enabled ? () => _selectCountry(context) : null,
-            padding: _computeCountryButtonPadding(context),
+            padding: _computeCountryButtonPadding(context, decoration),
             showFlag: widget.countryButtonStyle.showFlag,
             showIsoCode: widget.countryButtonStyle.showIsoCode,
             showDialCode: widget.countryButtonStyle.showDialCode,
@@ -217,11 +229,11 @@ class PhoneFormFieldState extends FormFieldState<PhoneNumber> {
   /// - is border underline or outline
   /// - is country button shown as a prefix or prefixIcon (isCountryChipPersistent)
   /// - text direction
-  EdgeInsets _computeCountryButtonPadding(BuildContext context) {
+  EdgeInsets _computeCountryButtonPadding(
+      BuildContext context, InputDecoration decoration) {
     final userDefinedPadding = widget.countryButtonStyle.padding;
-    final isUnderline = widget.decoration.border is UnderlineInputBorder;
-    final hasLabel =
-        widget.decoration.label != null || widget.decoration.labelText != null;
+    final isUnderline = decoration.border is UnderlineInputBorder;
+    final hasLabel = decoration.label != null || decoration.labelText != null;
     final isLtr = Directionality.of(context) == TextDirection.ltr;
 
     EdgeInsets padding = isLtr

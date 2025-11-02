@@ -59,7 +59,9 @@ class PhoneFormField extends FormField<PhoneNumber> {
   final CountryButtonStyle countryButtonStyle;
 
   // textfield inputs
-  final InputDecoration decoration;
+  final InputDecoration? decoration;
+  final InputDecoration Function(FormFieldState<PhoneNumber>)?
+      decorationBuilder;
   final TextInputType keyboardType;
   final TextInputAction? textInputAction;
   final TextStyle? style;
@@ -97,6 +99,7 @@ class PhoneFormField extends FormField<PhoneNumber> {
   final bool enableIMEPersonalizedLearning;
   final List<TextInputFormatter>? inputFormatters;
   final bool shouldLimitLengthByCountry;
+  final bool isFixedSize;
 
   static preloadFlags() => CountrySelector.preloadFlags();
 
@@ -117,7 +120,8 @@ class PhoneFormField extends FormField<PhoneNumber> {
     super.restorationId,
     super.enabled = true,
     // textfield inputs
-    this.decoration = const InputDecoration(),
+    this.decorationBuilder,
+    this.decoration,
     this.keyboardType = TextInputType.phone,
     this.textInputAction,
     this.style,
@@ -155,6 +159,8 @@ class PhoneFormField extends FormField<PhoneNumber> {
     this.autofillHints,
     this.enableIMEPersonalizedLearning = true,
     this.shouldLimitLengthByCountry = false,
+    this.isFixedSize = false,
+    super.forceErrorText,
   })  : assert(
           initialValue == null || controller == null,
           'One of initialValue or controller can be specified at a time',
